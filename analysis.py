@@ -1,6 +1,4 @@
 # analysis.py
-
-# import csv
 import random
 from statistics import mean
 
@@ -11,10 +9,7 @@ from opponents import get_move_from_policy
 SEED = 42
 random.seed(SEED)
 
-# --------------------------------------------------
 # Analysis 1: Depth vs performance
-# Change these variables only.
-# --------------------------------------------------
 DEPTH_TESTS = [1, 2, 3, 4, 5]
 GAMES_PER_MATCHUP = 30
 AI_POLICY = "minimax"
@@ -23,10 +18,7 @@ AI_PLAYS_AS = PLAYER_ONE
 OPPONENTS_FOR_DEPTH_ANALYSIS = ["random", "greedy"]
 OPTIMAL_OPPONENT_DEPTH = 5
 
-# --------------------------------------------------
 # Analysis 2: Pruning vs no pruning
-# Currently unused; kept as a commented reference block.
-# --------------------------------------------------
 PRUNING_TEST_DEPTH = 4
 PRUNING_TEST_GAMES = 30
 PRUNING_TEST_OPPONENT = "greedy"
@@ -34,6 +26,7 @@ PRUNING_TEST_OPPONENT_DEPTH = 4
 
 
 def switch_player(piece):
+    """Swap the active piece to the other player."""
     if piece == PLAYER_ONE:
         return PLAYER_TWO
     return PLAYER_ONE
@@ -48,6 +41,7 @@ def play_single_game(
     opponent_use_pruning=True,
     ai_piece=PLAYER_ONE,
 ):
+    """Play one analysis game and record the AI's performance stats."""
     board = create_board()
     current_piece = PLAYER_ONE
 
@@ -72,6 +66,7 @@ def play_single_game(
                 use_pruning=ai_use_pruning,
                 optimal_depth=opponent_depth,
             )
+            # Only track timing and node counts for the AI under test.
             ai_move_times.append(elapsed)
             ai_node_counts.append(nodes)
             drop_piece(board, col, ai_piece)
@@ -91,6 +86,7 @@ def play_single_game(
 
 
 def summarize_results(results, ai_piece):
+    """Aggregate win rate, timing, and search cost across games."""
     ai_wins = sum(1 for r in results if r["winner"] == ai_piece)
     opponent_piece = switch_player(ai_piece)
     losses = sum(1 for r in results if r["winner"] == opponent_piece)
@@ -107,6 +103,7 @@ def summarize_results(results, ai_piece):
 
 
 def run_depth_vs_performance():
+    """Compare minimax depth against outcome quality and cost."""
     print("\n=== DEPTH VS PERFORMANCE ===\n")
 
     for opponent in OPPONENTS_FOR_DEPTH_ANALYSIS:
@@ -134,6 +131,7 @@ def run_depth_vs_performance():
 
 
 def run_pruning_vs_no_pruning():
+    """Compare plain minimax against alpha-beta pruning."""
     print("\n=== PRUNING VS NO PRUNING ===\n")
 
     for use_pruning in [False, True]:
@@ -160,12 +158,14 @@ def run_pruning_vs_no_pruning():
 
 
 def print_block(title, stats):
+    """Print a formatted summary block for one analysis result."""
     lines = [
         title,
         f"Wins: {stats['ai_wins']}  Draws: {stats['draws']}  Losses: {stats['losses']}",
         f"Avg nodes per AI move: {round(stats['avg_ai_nodes'], 1)}",
         f"Avg time per AI move: {round(stats['avg_ai_move_time'], 4)}s",
     ]
+    # Size the frame to the widest output line.
     width = max(len(line) for line in lines)
     top_bottom = "+" + "=" * (width + 2) + "+"
     divider = "+" + "-" * (width + 2) + "+"
@@ -179,6 +179,7 @@ def print_block(title, stats):
 
 
 def main():
+    """Run all configured analysis experiments."""
     run_depth_vs_performance()
     run_pruning_vs_no_pruning()
 

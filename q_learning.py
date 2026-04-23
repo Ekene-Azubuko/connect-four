@@ -12,16 +12,19 @@ from board import (
 
 
 def get_opponent(piece):
+    """Return the opposing player's piece value."""
     if piece == PLAYER_ONE:
         return PLAYER_TWO
     return PLAYER_ONE
 
 
 def board_to_state(board):
+    """Flatten a board into a hashable Q-table key."""
     return tuple(cell for row in board for cell in row)
 
 
 def ensure_state_in_q_table(q_table, state, valid_moves):
+    """Make sure a state has entries for every legal move."""
     if state not in q_table:
         q_table[state] = {}
 
@@ -31,6 +34,7 @@ def ensure_state_in_q_table(q_table, state, valid_moves):
 
 
 def choose_action_epsilon_greedy(q_table, board, epsilon):
+    """Pick a move using epsilon-greedy exploration."""
     valid_moves = get_valid_moves(board)
     state = board_to_state(board)
     ensure_state_in_q_table(q_table, state, valid_moves)
@@ -45,6 +49,7 @@ def choose_action_epsilon_greedy(q_table, board, epsilon):
 
 
 def choose_action_greedy(q_table, board):
+    """Pick the highest-valued move for the current state."""
     valid_moves = get_valid_moves(board)
     state = board_to_state(board)
     ensure_state_in_q_table(q_table, state, valid_moves)
@@ -58,6 +63,7 @@ def choose_action_greedy(q_table, board):
 def update_q_value(
     q_table, state, action, reward, next_state, next_valid_moves, alpha, gamma, done
 ):
+    """Apply the Q-learning update for one state transition."""
     if state not in q_table:
         q_table[state] = {}
     if action not in q_table[state]:
@@ -69,6 +75,7 @@ def update_q_value(
         target = reward
     else:
         ensure_state_in_q_table(q_table, next_state, next_valid_moves)
+        # Bootstrap from the best future action available from the next state.
         future_q = max(q_table[next_state][move] for move in next_valid_moves)
         target = reward + gamma * future_q
 
@@ -76,6 +83,7 @@ def update_q_value(
 
 
 def choose_q_learning_move(q_table, board, piece):
+    """Choose a move from the learned Q-table policy."""
     start = time.perf_counter()
     col = choose_action_greedy(q_table, board)
     elapsed = time.perf_counter() - start
@@ -94,10 +102,7 @@ def train_q_agent(
     epsilon_decay=0.9995,
     epsilon_min=0.01,
 ):
-    """
-    Trains the Q agent by letting it move, then letting the opponent respond,
-    then updating Q based on the resulting state.
-    """
+    """Train the Q-learning agent through self-play episodes."""
 
     for episode in range(episodes):
         board = create_board_fn()
@@ -108,7 +113,6 @@ def train_q_agent(
             if status is not None:
                 break
 
-            # Q agent turn
             state = board_to_state(board)
             action = choose_action_epsilon_greedy(q_table, board, epsilon)
 
@@ -117,7 +121,6 @@ def train_q_agent(
 
             status_after_q = get_terminal_status(q_board)
 
-            # Immediate terminal after Q move
             if status_after_q == q_piece:
                 next_state = board_to_state(q_board)
                 update_q_value(
@@ -150,7 +153,6 @@ def train_q_agent(
                 done = True
                 break
 
-            # Opponent turn
             opponent_piece = get_opponent(q_piece)
             opp_col = opponent_policy_fn(q_board, opponent_piece)
             drop_piece(q_board, opp_col, opponent_piece)
@@ -209,18 +211,3 @@ def train_q_agent(
         epsilon = max(epsilon_min, epsilon * epsilon_decay)
 
     return q_table
-
-
-# Unused persistence helpers kept commented for future reference.
-# def save_q_table(q_table, filepath):
-#     import pickle
-#
-#     with open(filepath, "wb") as f:
-#         pickle.dump(q_table, f)
-#
-#
-# def load_q_table(filepath):
-#     import pickle
-#
-#     with open(filepath, "rb") as f:
-#         return pickle.load(f)

@@ -1,20 +1,22 @@
 # heuristic.py
-
 from board import ROWS, COLS, EMPTY, PLAYER_ONE, PLAYER_TWO, WINDOW_LENGTH, CENTER_COL
 
 
 def get_opponent(piece):
+    """Return the opposing player's piece value."""
     if piece == PLAYER_ONE:
         return PLAYER_TWO
     return PLAYER_ONE
 
 
 def evaluate_window(window, piece):
+    """Score a four-cell slice of the board."""
     opponent = get_opponent(piece)
     piece_count = window.count(piece)
     opp_count = window.count(opponent)
     empty_count = window.count(EMPTY)
 
+    # Mixed windows are neutral because neither side can complete them directly.
     if piece_count > 0 and opp_count > 0:
         return 0
 
@@ -38,8 +40,10 @@ def evaluate_window(window, piece):
 
 
 def score_position(board, piece):
+    """Estimate how favorable a board is for a player."""
     score = 0
 
+    # Center control matters because those cells belong to more winning lines.
     center_array = [board[row][CENTER_COL] for row in range(ROWS)]
     center_count = center_array.count(piece)
     score += center_count * 6

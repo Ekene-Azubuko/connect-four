@@ -8,12 +8,14 @@ from heuristic import score_position
 
 
 def choose_random_move(board, piece):
+    """Pick any legal move at random."""
     valid_moves = get_valid_moves(board)
     col = random.choice(valid_moves)
     return col, None, 0, 0.0
 
 
 def choose_greedy_move(board, piece):
+    """Pick the move with the best immediate heuristic score."""
     start = time.perf_counter()
     valid_moves = get_valid_moves(board)
     best_col = valid_moves[0]
@@ -34,6 +36,7 @@ def choose_greedy_move(board, piece):
 
 
 def choose_minimax_move(board, piece, depth, use_pruning=True):
+    """Choose a move with the minimax search policy."""
     start = time.perf_counter()
     col, score, nodes = choose_best_move(board, piece, depth, use_pruning=use_pruning)
     elapsed = time.perf_counter() - start
@@ -41,12 +44,14 @@ def choose_minimax_move(board, piece, depth, use_pruning=True):
 
 
 def choose_optimal_move(board, piece, depth=7, use_pruning=True):
+    """Choose a stronger minimax move using a deeper search."""
     return choose_minimax_move(board, piece, depth, use_pruning=use_pruning)
 
 
 def get_move_from_policy(
     board, piece, policy_name, depth=5, use_pruning=True, optimal_depth=7
 ):
+    """Dispatch to one of the configured opponent policies."""
     policy = policy_name.lower()
 
     if policy == "random":

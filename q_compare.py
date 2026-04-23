@@ -10,10 +10,7 @@ from q_learning import train_q_agent, choose_q_learning_move
 SEED = 42
 random.seed(SEED)
 
-# ---------------------------------
 # Training settings
-# Change these variables only
-# ---------------------------------
 TRAIN_EPISODES = 20000
 FINE_TUNE_EPISODES = 5000
 Q_ALPHA = 0.1
@@ -22,22 +19,21 @@ Q_EPSILON = 0.2
 Q_EPSILON_DECAY = 0.9995
 Q_EPSILON_MIN = 0.01
 
-# ---------------------------------
 # Comparison settings
-# Change these variables only
-# ---------------------------------
 EVAL_GAMES = 30
 MINIMAX_DEPTH = 4
 MINIMAX_USE_PRUNING = True
 
 
 def random_policy(board, piece):
+    """Pick any legal move at random."""
     from board import get_valid_moves
 
     return random.choice(get_valid_moves(board))
 
 
 def greedy_policy(board, piece):
+    """Pick the move with the best immediate heuristic score."""
     from board import get_valid_moves, copy_board
 
     valid_moves = get_valid_moves(board)
@@ -56,6 +52,7 @@ def greedy_policy(board, piece):
 
 
 def minimax_policy_wrapped(q_table, board, piece):
+    """Call minimax with timing information for comparisons."""
     import time
 
     start = time.perf_counter()
@@ -70,10 +67,12 @@ def minimax_policy_wrapped(q_table, board, piece):
 
 
 def q_policy_wrapped(q_table, board, piece):
+    """Call the Q-learning policy with the shared matchup interface."""
     return choose_q_learning_move(q_table, board, piece)
 
 
 def play_game(q_table, player_one_policy, player_two_policy):
+    """Play one evaluation game between two policies."""
     board = create_board()
     current_piece = PLAYER_ONE
 
@@ -102,6 +101,7 @@ def play_game(q_table, player_one_policy, player_two_policy):
 
 
 def summarize_results(results):
+    """Aggregate win counts and average move times."""
     p1_wins = sum(1 for r in results if r["winner"] == PLAYER_ONE)
     p2_wins = sum(1 for r in results if r["winner"] == PLAYER_TWO)
     draws = sum(1 for r in results if r["winner"] == 0)
@@ -116,6 +116,7 @@ def summarize_results(results):
 
 
 def print_block(title, stats, p1_label, p2_label):
+    """Print a summary block for one policy matchup."""
     print("=" * 60)
     print(title)
     print(
@@ -127,6 +128,7 @@ def print_block(title, stats, p1_label, p2_label):
 
 
 def run_matchup(q_table, title, p1_policy, p2_policy, p1_label, p2_label, games):
+    """Run a full set of games for one matchup configuration."""
     results = []
     for _ in range(games):
         results.append(play_game(q_table, p1_policy, p2_policy))
@@ -136,6 +138,7 @@ def run_matchup(q_table, title, p1_policy, p2_policy, p1_label, p2_label, games)
 
 
 def train_q_agent_pipeline():
+    """Train and fine-tune the Q-learning agent."""
     q_table = {}
 
     print("\nTraining Q-learning agent against random opponent...")
@@ -170,6 +173,7 @@ def train_q_agent_pipeline():
 
 
 def main():
+    """Train the Q agent and compare it against minimax."""
     q_table = train_q_agent_pipeline()
 
     print("\n=== MINIMAX VS Q-LEARNING ===\n")

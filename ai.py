@@ -18,16 +18,20 @@ NODES_EVALUATED = 0
 
 
 def get_opponent(piece):
+    """Return the opposing player's piece value."""
     if piece == PLAYER_ONE:
         return PLAYER_TWO
     return PLAYER_ONE
 
 
 def order_moves(valid_moves):
+    """Sort moves so the search examines stronger columns first."""
+    # Searching the center first usually improves play and pruning.
     return sorted(valid_moves, key=lambda col: abs(col - CENTER_COL))
 
 
 def choose_best_move(board, piece, depth, use_pruning=True):
+    """Choose the strongest move available from a board state."""
     global NODES_EVALUATED
     NODES_EVALUATED = 0
     col, score = minimax(board, piece, depth, -inf, inf, True, use_pruning)
@@ -35,12 +39,14 @@ def choose_best_move(board, piece, depth, use_pruning=True):
 
 
 def minimax(board, piece, depth, alpha, beta, maximizing_player, use_pruning=True):
+    """Search the game tree with minimax and optional alpha-beta pruning."""
     global NODES_EVALUATED
     NODES_EVALUATED += 1
 
     terminal = get_terminal_status(board)
     valid_moves = get_valid_moves(board)
 
+    # Terminal outcomes should dominate any heuristic estimate.
     if terminal is not None:
         if terminal == piece:
             return None, 1000000000

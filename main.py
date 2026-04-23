@@ -1,5 +1,4 @@
 # main.py
-
 from ai import choose_best_move
 from board import (
     PLAYER_ONE,
@@ -16,6 +15,7 @@ AI_DEPTH = 5
 
 
 def run_game():
+    """Run the terminal Connect Four game loop."""
     board = create_board()
     current_piece = PLAYER_ONE
 
@@ -47,6 +47,7 @@ def run_game():
 
 
 def main():
+    """Start the terminal game and handle early exit."""
     try:
         run_game()
     except KeyboardInterrupt:

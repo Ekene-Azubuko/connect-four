@@ -1,5 +1,4 @@
 # terminal_ui.py
-
 from board import COLS, EMPTY, PLAYER_ONE, PLAYER_TWO
 
 
@@ -11,12 +10,14 @@ SYMBOLS = {
 
 
 def print_header():
+    """Print the game title and controls."""
     print("Connect Four")
     print("Human = X | AI = O")
     print("Enter a column number from 0 to 6. Type q to quit.\n")
 
 
 def print_board(board):
+    """Render the board in the terminal."""
     print(" ".join(str(col) for col in range(COLS)))
     for row in board:
         print(" ".join(SYMBOLS[cell] for cell in row))
@@ -24,6 +25,7 @@ def print_board(board):
 
 
 def get_human_move(board, is_valid_column):
+    """Prompt the player until a valid move is entered."""
     while True:
         raw = input("Your move: ").strip().lower()
 
@@ -43,6 +45,7 @@ def get_human_move(board, is_valid_column):
 
 
 def announce_result(status):
+    """Print the final game result."""
     if status == PLAYER_ONE:
         print("You win!")
     elif status == PLAYER_TWO:
